@@ -1,0 +1,7 @@
+# Pediatric Acute Asthma Exacerbation – Emergency Protocol
+## 7. Document Control
+
+Version: 2.0  
+Effective Date: 2024-01-01  
+Department: Pediatrics  
+Document Type: Emergency Clinical Protocol

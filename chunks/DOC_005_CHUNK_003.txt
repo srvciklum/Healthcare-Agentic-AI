@@ -1,0 +1,8 @@
+# Stroke – Initial Assessment Protocol (Adult Patients)
+## 3. Immediate Actions (First 10 Minutes)
+
+- Check airway, breathing, circulation.
+- Measure glucose to rule out hypoglycemia.
+- Record blood pressure, heart rate, oxygen saturation.
+- Establish IV access.
+- Perform brief neurological exam.

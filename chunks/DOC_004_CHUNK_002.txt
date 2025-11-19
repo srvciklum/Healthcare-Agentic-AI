@@ -1,0 +1,9 @@
+# Pediatric Acute Asthma Exacerbation – Emergency Protocol
+## 2. Initial Assessment
+
+- Check airway, breathing, circulation.
+- Measure oxygen saturation.
+- Assess severity:
+  - Mild: speaks normally, minimal wheeze.
+  - Moderate: difficulty speaking, retractions present.
+  - Severe: cannot speak full sentences, cyanosis, drowsy.

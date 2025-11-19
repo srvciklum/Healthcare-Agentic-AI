@@ -1,0 +1,49 @@
+# Stroke – Initial Assessment Protocol (Adult Patients)
+
+## 1. Purpose
+Standardizes the initial evaluation of suspected stroke patients presenting to the Emergency Department.
+
+## 2. Recognition of Symptoms
+Use FAST:
+- F – Facial droop  
+- A – Arm weakness  
+- S – Speech difficulty  
+- T – Time of onset
+
+Other symptoms:
+- Sudden severe headache  
+- Vision changes  
+- Seizure at onset  
+- Sudden imbalance  
+
+## 3. Immediate Actions (First 10 Minutes)
+- Check airway, breathing, circulation.
+- Measure glucose to rule out hypoglycemia.
+- Record blood pressure, heart rate, oxygen saturation.
+- Establish IV access.
+- Perform brief neurological exam.
+
+## 4. Imaging
+- Order non-contrast CT brain immediately.
+- Imaging target: within 20 minutes of arrival.
+- Avoid contrast unless directed by radiology.
+
+## 5. Neurology Consultation
+Call neurology immediately if CT confirms ischemic stroke or diagnosis unclear.
+
+## 6. Documentation Requirements
+- Document time of symptom onset.
+- Document NIHSS score.
+- Document that glucose was checked.
+
+## 7. Red Flags for Hemorrhagic Stroke
+- Very high BP (>180/110).
+- Severe headache.
+- Vomiting.
+- Rapid neurological decline.
+
+## 8. Document Control
+Version: 3.0  
+Effective Date: 2023-11-01  
+Department: Emergency Medicine  
+Document Type: Clinical Protocol  

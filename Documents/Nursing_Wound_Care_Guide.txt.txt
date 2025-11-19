@@ -1,0 +1,45 @@
+# Nursing Wound Care Guide – Standard Procedure
+
+## 1. Purpose
+Provides standardized instructions for cleaning, dressing, and monitoring patient wounds to prevent infection and promote healing.
+
+## 2. Wound Assessment Checklist
+- Location and size of wound.
+- Depth (superficial / partial thickness / deep).
+- Signs of infection:
+  - Redness  
+  - Warmth  
+  - Pus  
+  - Foul smell  
+- Pain score.
+
+## 3. Cleaning Procedure
+1. Wash hands and wear gloves.
+2. Irrigate wound with saline.
+3. Gently clean surrounding skin.
+4. Pat dry with sterile gauze.
+5. Apply prescribed ointment if required.
+
+## 4. Dressing Procedure
+- Use sterile dressing pack.
+- Apply appropriate dressing type (gauze / hydrocolloid / foam).
+- Secure using medical tape or bandage.
+- Label dressing with date and time.
+
+## 5. When to Escalate
+- Worsening redness or swelling.
+- Persistent pain not relieved by medication.
+- Increasing discharge.
+- Fever >38°C.
+
+## 6. Documentation
+- Record wound measurement.
+- Record dressing type used.
+- Document patient pain score.
+- Schedule next dressing change.
+
+## 7. Document Control
+Version: 1.0  
+Effective Date: 2023-05-01  
+Department: Nursing  
+Document Type: Procedure  

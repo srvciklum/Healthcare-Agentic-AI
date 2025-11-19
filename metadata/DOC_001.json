@@ -1,0 +1,23 @@
+{
+  "doc_id": "DOC_001",
+  "file_name": "Adult_Fever_SOP.txt.txt",
+  "title": "Adult Fever Management \u2013 Standard Operating Procedure (SOP)",
+  "department": "General Medicine",
+  "doc_type": "Clinical Guideline",
+  "version": "1.0",
+  "effective_date": "2023-08-01",
+  "summary": "This SOP outlines the steps for assessing and managing adult patients presenting with fever (\u226538\u00b0C) in the outpatient or emergency setting. It standardizes evaluation and ensures timely identification of red-flag conditions.",
+  "keywords": [
+    "adult",
+    "fever",
+    "management",
+    "standard",
+    "operating",
+    "procedure",
+    "sop",
+    "general",
+    "medicine",
+    "clinical",
+    "guideline"
+  ]
+}

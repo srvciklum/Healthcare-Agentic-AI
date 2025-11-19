@@ -1,0 +1,6 @@
+# Stroke – Initial Assessment Protocol (Adult Patients)
+## 6. Documentation Requirements
+
+- Document time of symptom onset.
+- Document NIHSS score.
+- Document that glucose was checked.

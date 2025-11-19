@@ -1,0 +1,5 @@
+# MRI Ordering Workflow – Hospital Outpatient & Inpatient
+## 6. Post-Imaging Steps
+
+- Results available in EMR within 24 hours.
+- Ordering physician must review and document follow-up.

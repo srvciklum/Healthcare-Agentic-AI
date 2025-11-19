@@ -1,0 +1,11 @@
+# Nursing Wound Care Guide – Standard Procedure
+## 2. Wound Assessment Checklist
+
+- Location and size of wound.
+- Depth (superficial / partial thickness / deep).
+- Signs of infection:
+  - Redness  
+  - Warmth  
+  - Pus  
+  - Foul smell  
+- Pain score.

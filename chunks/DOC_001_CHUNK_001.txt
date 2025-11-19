@@ -1,0 +1,4 @@
+# Adult Fever Management – Standard Operating Procedure (SOP)
+## 1. Purpose
+
+This SOP outlines the steps for assessing and managing adult patients presenting with fever (≥38°C) in the outpatient or emergency setting. It standardizes evaluation and ensures timely identification of red-flag conditions.

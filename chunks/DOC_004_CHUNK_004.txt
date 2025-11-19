@@ -1,0 +1,8 @@
+# Pediatric Acute Asthma Exacerbation – Emergency Protocol
+## 4. Diagnostic Tests
+
+- Peak flow measurement (if child can cooperate).
+- Chest X-ray ONLY if:
+  - Suspicion of pneumonia.
+  - Severe distress.
+  - No improvement after initial therapy.

@@ -1,0 +1,4 @@
+# MRI Ordering Workflow – Hospital Outpatient & Inpatient
+## 1. Purpose
+
+Defines the step-by-step process for ordering MRI scans for both inpatients and outpatients, ensuring correct documentation and proper radiology approval.

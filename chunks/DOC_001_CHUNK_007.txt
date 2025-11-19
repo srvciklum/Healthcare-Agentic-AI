@@ -1,0 +1,6 @@
+# Adult Fever Management – Standard Operating Procedure (SOP)
+## 7. Discharge Instructions
+
+- Inform patient to hydrate well.
+- Explain when to return: worsening symptoms, persistent fever >48 hours.
+- Provide follow-up appointment if needed.

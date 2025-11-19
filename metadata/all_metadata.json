@@ -1,0 +1,104 @@
+[
+  {
+    "doc_id": "DOC_001",
+    "file_name": "Adult_Fever_SOP.txt.txt",
+    "title": "Adult Fever Management \u2013 Standard Operating Procedure (SOP)",
+    "department": "General Medicine",
+    "doc_type": "Clinical Guideline",
+    "version": "1.0",
+    "effective_date": "2023-08-01",
+    "summary": "This SOP outlines the steps for assessing and managing adult patients presenting with fever (\u226538\u00b0C) in the outpatient or emergency setting. It standardizes evaluation and ensures timely identification of red-flag conditions.",
+    "keywords": [
+      "adult",
+      "fever",
+      "management",
+      "standard",
+      "operating",
+      "procedure",
+      "sop",
+      "general",
+      "medicine",
+      "clinical",
+      "guideline"
+    ]
+  },
+  {
+    "doc_id": "DOC_002",
+    "file_name": "MRI_Ordering_Workflow.txt.txt",
+    "title": "MRI Ordering Workflow \u2013 Hospital Outpatient & Inpatient",
+    "department": "Radiology",
+    "doc_type": "Administrative Workflow",
+    "version": "1.1",
+    "effective_date": "2023-06-01",
+    "summary": "Defines the step-by-step process for ordering MRI scans for both inpatients and outpatients, ensuring correct documentation and proper radiology approval.",
+    "keywords": [
+      "mri",
+      "ordering",
+      "workflow",
+      "hospital",
+      "outpatient",
+      "inpatient",
+      "radiology",
+      "administrative"
+    ]
+  },
+  {
+    "doc_id": "DOC_003",
+    "file_name": "Nursing_Wound_Care_Guide.txt.txt",
+    "title": "Nursing Wound Care Guide \u2013 Standard Procedure",
+    "department": "Nursing",
+    "doc_type": "Procedure",
+    "version": "1.0",
+    "effective_date": "2023-05-01",
+    "summary": "Provides standardized instructions for cleaning, dressing, and monitoring patient wounds to prevent infection and promote healing.",
+    "keywords": [
+      "nursing",
+      "wound",
+      "care",
+      "guide",
+      "standard",
+      "procedure"
+    ]
+  },
+  {
+    "doc_id": "DOC_004",
+    "file_name": "Pediatric_Asthma_Protocol.txt.txt",
+    "title": "Pediatric Acute Asthma Exacerbation \u2013 Emergency Protocol",
+    "department": "Pediatrics",
+    "doc_type": "Emergency Clinical Protocol",
+    "version": "2.0",
+    "effective_date": "2024-01-01",
+    "summary": "This protocol guides the evaluation and management of pediatric patients (ages 2\u201314) presenting with acute asthma symptoms.",
+    "keywords": [
+      "pediatric",
+      "acute",
+      "asthma",
+      "exacerbation",
+      "emergency",
+      "protocol",
+      "pediatrics",
+      "clinical"
+    ]
+  },
+  {
+    "doc_id": "DOC_005",
+    "file_name": "Stroke_Initial_Assessment.txt.txt",
+    "title": "Stroke \u2013 Initial Assessment Protocol (Adult Patients)",
+    "department": "Emergency Medicine",
+    "doc_type": "Clinical Protocol",
+    "version": "3.0",
+    "effective_date": "2023-11-01",
+    "summary": "Standardizes the initial evaluation of suspected stroke patients presenting to the Emergency Department.",
+    "keywords": [
+      "stroke",
+      "initial",
+      "assessment",
+      "protocol",
+      "adult",
+      "patients",
+      "emergency",
+      "medicine",
+      "clinical"
+    ]
+  }
+]

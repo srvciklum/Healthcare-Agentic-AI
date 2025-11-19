@@ -1,0 +1,13 @@
+# Pediatric Acute Asthma Exacerbation – Emergency Protocol
+## 3. Immediate Management
+
+### Mild to Moderate
+- Nebulized Salbutamol: 2.5 mg (for <20 kg) or 5 mg (≥20 kg).
+- Repeat every 20 minutes for 1 hour.
+- Give oral steroids: Prednisolone 1–2 mg/kg.
+
+### Severe
+- Start oxygen to maintain SpO2 >94%.
+- Nebulized continuous Salbutamol.
+- Add Ipratropium Bromide.
+- Administer IV Magnesium Sulfate if poor improvement.

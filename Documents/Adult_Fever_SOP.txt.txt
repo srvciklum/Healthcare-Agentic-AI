@@ -1,0 +1,55 @@
+# Adult Fever Management – Standard Operating Procedure (SOP)
+
+## 1. Purpose
+This SOP outlines the steps for assessing and managing adult patients presenting with fever (≥38°C) in the outpatient or emergency setting. It standardizes evaluation and ensures timely identification of red-flag conditions.
+
+## 2. Initial Assessment
+- Measure temperature, heart rate, respiratory rate, and blood pressure.
+- Assess for symptoms: chills, cough, rash, abdominal pain, urinary symptoms.
+- Ask key history questions:
+  - Duration of fever?
+  - Recent travel?
+  - Recent antibiotic use?
+  - Chronic diseases?
+
+## 3. Physical Examination
+- General appearance: toxic or non-toxic.
+- Respiratory system: check for crackles, wheeze.
+- Abdomen: check tenderness, guarding.
+- Skin: look for petechiae or rash.
+- Neck: check for stiffness.
+
+## 4. Diagnostic Tests
+Order based on symptoms:
+- CBC  
+- Urinalysis  
+- Chest X-ray (if cough or shortness of breath)  
+- Blood cultures (if temperature >39°C)  
+- Rapid malaria testing (if recent travel)
+
+## 5. Management Guidelines
+- Encourage hydration.
+- Provide antipyretic:
+  - Paracetamol 500–1000 mg every 6–8 hours (max 4g/day).
+- Avoid NSAIDs if kidney disease or GI bleed history.
+- For suspected bacterial infection, follow hospital antibiotic policy.
+
+## 6. Red Flags – Immediate Escalation
+Escalate to physician immediately if:
+- Altered mental status.
+- Severe dehydration.
+- Very high fever (>40°C).
+- Petechial rash.
+- Hypotension or tachycardia.
+- Severe abdominal pain.
+
+## 7. Discharge Instructions
+- Inform patient to hydrate well.
+- Explain when to return: worsening symptoms, persistent fever >48 hours.
+- Provide follow-up appointment if needed.
+
+## 8. Document Control
+Version: 1.0  
+Effective Date: 2023-08-01  
+Department: General Medicine  
+Document Type: Clinical Guideline  

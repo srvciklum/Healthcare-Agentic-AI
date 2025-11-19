@@ -1,0 +1,46 @@
+# MRI Ordering Workflow – Hospital Outpatient & Inpatient
+
+## 1. Purpose
+Defines the step-by-step process for ordering MRI scans for both inpatients and outpatients, ensuring correct documentation and proper radiology approval.
+
+## 2. Eligibility & Indications
+MRI can be ordered for:
+- Neurological symptoms (stroke evaluation, seizures).
+- Joint disorders (ACL tears, meniscal injuries).
+- Spine issues (disc herniation).
+- Abdominal masses.
+
+Do NOT order MRI if:
+- Patient has pacemaker or implanted metal device (unless MRI compatible).
+- Severe claustrophobia without sedation.
+
+## 3. Ordering Steps
+1. Log into hospital EMR.
+2. Select “Order Imaging”.
+3. Choose MRI type: Brain / Spine / Extremity / Abdomen.
+4. Enter clinical indication.
+5. Attach previous imaging reports if present.
+6. Submit for radiologist approval.
+
+## 4. Radiology Approval Workflow
+- Radiologist reviews request within 2 hours.
+- Approves if:
+  - Indication is clear.
+  - No contraindications.
+- Returns with comments if unclear.
+
+## 5. Patient Preparation
+- NPO (nothing by mouth) for 4 hours if sedation needed.
+- Remove all metal items.
+- Provide ear protection.
+- Explain scan duration (20–45 minutes).
+
+## 6. Post-Imaging Steps
+- Results available in EMR within 24 hours.
+- Ordering physician must review and document follow-up.
+
+## 7. Document Control
+Version: 1.1  
+Effective Date: 2023-06-01  
+Department: Radiology  
+Document Type: Administrative Workflow  

@@ -1,0 +1,12 @@
+# MRI Ordering Workflow – Hospital Outpatient & Inpatient
+## 2. Eligibility & Indications
+
+MRI can be ordered for:
+- Neurological symptoms (stroke evaluation, seizures).
+- Joint disorders (ACL tears, meniscal injuries).
+- Spine issues (disc herniation).
+- Abdominal masses.
+
+Do NOT order MRI if:
+- Patient has pacemaker or implanted metal device (unless MRI compatible).
+- Severe claustrophobia without sedation.

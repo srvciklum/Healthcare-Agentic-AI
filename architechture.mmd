@@ -1,0 +1,44 @@
+flowchart LR
+    subgraph UserSide[User]
+        UQ[Clinician Question]
+    end
+
+    subgraph Agent[Agentic Healthcare Assistant - Python + Azure OpenAI]
+        DIR[System Prompt and Tool Schema]
+        LLM[Azure OpenAI Chat and tool calling]
+        TOOLS[Tool Dispatcher and Python]
+    end
+
+    subgraph Tools[Tools - Python Functions]
+        RC[route_classifier_tool]
+        SG[search_guidelines_tool]
+        SC[summarize_chunks_tool]
+        WF[workflow_step_extractor_tool]
+        DC[medical_dose_calculator_tool]
+        SR[safety_reflection_tool]
+        AL[audit_log_tool]
+    end
+
+    subgraph Data[Data Layer]
+        QD[Qdrant Vector DB and guideline chunks + embeddings]
+        DOCS[5 Internal Guideline Docs and Asthma, MRI, Stroke, Wound Care, Fever]
+    end
+
+    UQ --> LLM
+    DIR --> LLM
+
+    LLM -->|tool calls| TOOLS
+    TOOLS -->|calls| RC
+    TOOLS -->|calls| SG
+    TOOLS -->|calls| SC
+    TOOLS -->|calls| WF
+    TOOLS -->|calls| DC
+    TOOLS -->|calls| SR
+    TOOLS -->|calls| AL
+
+    SG -->|vector search| QD
+    QD --> SG
+    DOCS --> QD
+
+    TOOLS -->|tool results| LLM
+    LLM -->|final answer| UQ

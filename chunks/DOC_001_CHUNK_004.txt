@@ -1,0 +1,9 @@
+# Adult Fever Management – Standard Operating Procedure (SOP)
+## 4. Diagnostic Tests
+
+Order based on symptoms:
+- CBC  
+- Urinalysis  
+- Chest X-ray (if cough or shortness of breath)  
+- Blood cultures (if temperature >39°C)  
+- Rapid malaria testing (if recent travel)

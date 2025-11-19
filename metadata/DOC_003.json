@@ -1,0 +1,18 @@
+{
+  "doc_id": "DOC_003",
+  "file_name": "Nursing_Wound_Care_Guide.txt.txt",
+  "title": "Nursing Wound Care Guide \u2013 Standard Procedure",
+  "department": "Nursing",
+  "doc_type": "Procedure",
+  "version": "1.0",
+  "effective_date": "2023-05-01",
+  "summary": "Provides standardized instructions for cleaning, dressing, and monitoring patient wounds to prevent infection and promote healing.",
+  "keywords": [
+    "nursing",
+    "wound",
+    "care",
+    "guide",
+    "standard",
+    "procedure"
+  ]
+}

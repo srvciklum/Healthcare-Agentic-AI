@@ -1,0 +1,50 @@
+# Pediatric Acute Asthma Exacerbation – Emergency Protocol
+
+## 1. Purpose
+This protocol guides the evaluation and management of pediatric patients (ages 2–14) presenting with acute asthma symptoms.
+
+## 2. Initial Assessment
+- Check airway, breathing, circulation.
+- Measure oxygen saturation.
+- Assess severity:
+  - Mild: speaks normally, minimal wheeze.
+  - Moderate: difficulty speaking, retractions present.
+  - Severe: cannot speak full sentences, cyanosis, drowsy.
+
+## 3. Immediate Management
+### Mild to Moderate
+- Nebulized Salbutamol: 2.5 mg (for <20 kg) or 5 mg (≥20 kg).
+- Repeat every 20 minutes for 1 hour.
+- Give oral steroids: Prednisolone 1–2 mg/kg.
+
+### Severe
+- Start oxygen to maintain SpO2 >94%.
+- Nebulized continuous Salbutamol.
+- Add Ipratropium Bromide.
+- Administer IV Magnesium Sulfate if poor improvement.
+
+## 4. Diagnostic Tests
+- Peak flow measurement (if child can cooperate).
+- Chest X-ray ONLY if:
+  - Suspicion of pneumonia.
+  - Severe distress.
+  - No improvement after initial therapy.
+
+## 5. Criteria for Admission
+Admit if:
+- Persistent respiratory distress.
+- Oxygen requirement continues after 3 hours.
+- Child cannot speak or eat due to breathlessness.
+- Caregiver expresses inability to manage at home.
+
+## 6. Discharge Criteria
+- Stable for 2 hours.
+- Completed steroid dose.
+- Caregiver trained on inhaler use.
+- Provided asthma action plan.
+
+## 7. Document Control
+Version: 2.0  
+Effective Date: 2024-01-01  
+Department: Pediatrics  
+Document Type: Emergency Clinical Protocol  

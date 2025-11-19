@@ -1,0 +1,9 @@
+# MRI Ordering Workflow – Hospital Outpatient & Inpatient
+## 3. Ordering Steps
+
+1. Log into hospital EMR.
+2. Select “Order Imaging”.
+3. Choose MRI type: Brain / Spine / Extremity / Abdomen.
+4. Enter clinical indication.
+5. Attach previous imaging reports if present.
+6. Submit for radiologist approval.

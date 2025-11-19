@@ -1,0 +1,8 @@
+# Pediatric Acute Asthma Exacerbation – Emergency Protocol
+## 5. Criteria for Admission
+
+Admit if:
+- Persistent respiratory distress.
+- Oxygen requirement continues after 3 hours.
+- Child cannot speak or eat due to breathlessness.
+- Caregiver expresses inability to manage at home.

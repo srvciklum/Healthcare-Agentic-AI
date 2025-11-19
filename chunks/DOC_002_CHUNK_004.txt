@@ -1,0 +1,8 @@
+# MRI Ordering Workflow – Hospital Outpatient & Inpatient
+## 4. Radiology Approval Workflow
+
+- Radiologist reviews request within 2 hours.
+- Approves if:
+  - Indication is clear.
+  - No contraindications.
+- Returns with comments if unclear.

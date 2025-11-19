@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOC_002",
+  "file_name": "MRI_Ordering_Workflow.txt.txt",
+  "title": "MRI Ordering Workflow \u2013 Hospital Outpatient & Inpatient",
+  "department": "Radiology",
+  "doc_type": "Administrative Workflow",
+  "version": "1.1",
+  "effective_date": "2023-06-01",
+  "summary": "Defines the step-by-step process for ordering MRI scans for both inpatients and outpatients, ensuring correct documentation and proper radiology approval.",
+  "keywords": [
+    "mri",
+    "ordering",
+    "workflow",
+    "hospital",
+    "outpatient",
+    "inpatient",
+    "radiology",
+    "administrative"
+  ]
+}

@@ -1,0 +1,7 @@
+# MRI Ordering Workflow – Hospital Outpatient & Inpatient
+## 7. Document Control
+
+Version: 1.1  
+Effective Date: 2023-06-01  
+Department: Radiology  
+Document Type: Administrative Workflow

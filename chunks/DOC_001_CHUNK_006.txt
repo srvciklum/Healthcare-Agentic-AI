@@ -1,0 +1,10 @@
+# Adult Fever Management – Standard Operating Procedure (SOP)
+## 6. Red Flags – Immediate Escalation
+
+Escalate to physician immediately if:
+- Altered mental status.
+- Severe dehydration.
+- Very high fever (>40°C).
+- Petechial rash.
+- Hypotension or tachycardia.
+- Severe abdominal pain.

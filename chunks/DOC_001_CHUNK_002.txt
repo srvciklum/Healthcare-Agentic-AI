@@ -1,0 +1,10 @@
+# Adult Fever Management – Standard Operating Procedure (SOP)
+## 2. Initial Assessment
+
+- Measure temperature, heart rate, respiratory rate, and blood pressure.
+- Assess for symptoms: chills, cough, rash, abdominal pain, urinary symptoms.
+- Ask key history questions:
+  - Duration of fever?
+  - Recent travel?
+  - Recent antibiotic use?
+  - Chronic diseases?
