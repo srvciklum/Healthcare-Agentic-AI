@@ -159,3 +159,7 @@ Tools: route → search → summarize → workflow_extract → reflection → au
 - Answers strictly grounded in guidelines.
 - Reflection enforces safety.
 - Demonstrates real agentic behavior.
+=======
+# Healthcare-Agentic-AI
+HealthCare Agentic Project for Capstone Project
+
