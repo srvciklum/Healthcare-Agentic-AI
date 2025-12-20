@@ -64,6 +64,8 @@ pip install qdrant-client==1.15.1
 python -m pip install --upgrade pip
 pip install openai
 pip install python-dotenv
+pip install pytest pytest-mock
+pip install coverage
 ```
 **Qudrant Set up :**
  - Quadrant must be set up in docker and it must be running at "http://localhost:6333"

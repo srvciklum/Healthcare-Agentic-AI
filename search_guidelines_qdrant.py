@@ -1,54 +1,123 @@
 import os
+import logging
+from dataclasses import dataclass
 from typing import List, Dict, Any, Optional
 
 import numpy as np
 from sentence_transformers import SentenceTransformer
 from qdrant_client import QdrantClient, models
 
-# -------- CONFIG --------
-BASE_DIR = r"C:\healthcare_rag"
+# ----------------- LOGGING -----------------
+logger = logging.getLogger("qdrant_search")
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
 
-QDRANT_URL = "http://localhost:6333"
-QDRANT_COLLECTION = "healthcare_guidelines_new"
 
-EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-# ------------------------
+# ----------------- SETTINGS -----------------
 
+@dataclass(frozen=True)
+class QdrantSettings:
+    url: str
+    collection: str
+    embedding_model: str
+    batch_size: int = 16
+
+
+def load_qdrant_settings() -> QdrantSettings:
+    return QdrantSettings(
+        url=os.getenv("QDRANT_URL", "http://localhost:6333"),
+        collection=os.getenv("QDRANT_COLLECTION", "healthcare_guidelines_new"),
+        embedding_model=os.getenv(
+            "EMBEDDING_MODEL_NAME",
+            "sentence-transformers/all-MiniLM-L6-v2",
+        ),
+        batch_size=int(os.getenv("SEARCH_EMBEDDING_BATCH_SIZE", "16")),
+    )
+
+from dotenv import load_dotenv
+load_dotenv()
+
+SETTINGS = load_qdrant_settings()
+
+
+# ----------------- SEARCHER -----------------
 
 class QdrantGuidelineSearcher:
-    def __init__(self):
-        self.client = QdrantClient(
-            url=QDRANT_URL,
-            prefer_grpc=False,
-        )
-        print(f"Loading embedding model: {EMBEDDING_MODEL_NAME}")
-        self.model = SentenceTransformer(EMBEDDING_MODEL_NAME)
+    """
+    Safe, testable Qdrant guideline searcher with batch embeddings.
+    """
 
-    def _encode_query(self, query: str) -> List[float]:
-        vec = self.model.encode([query], convert_to_numpy=True)[0]
-        vec = vec.astype(np.float32)
-        return vec.tolist()
+    def __init__(
+        self,
+        client: Optional[QdrantClient] = None,
+        model: Optional[SentenceTransformer] = None,
+        settings: QdrantSettings = SETTINGS,
+    ):
+        self.settings = settings
 
-    def _build_filter(self, filters: Dict[str, Any]) -> Optional[models.Filter]:
-        """
-        Convert simple equality filters (department, doc_type, etc.)
-        into a Qdrant Filter with must conditions.
-        """
-        conditions = []
-        for key, value in filters.items():
-            if not value:
-                continue
-            conditions.append(
-                models.FieldCondition(
-                    key=key,
-                    match=models.MatchValue(value=value),
-                )
-            )
+        # ---- Qdrant client ----
+        self.client = client or self._create_qdrant_client()
 
-        if not conditions:
+        # ---- Embedding model ----
+        self.model = model or self._load_embedding_model()
+
+    def _create_qdrant_client(self) -> Optional[QdrantClient]:
+        try:
+            logger.info("Connecting to Qdrant at %s", self.settings.url)
+            return QdrantClient(url=self.settings.url, prefer_grpc=False)
+        except Exception as e:
+            logger.exception("Failed to connect to Qdrant: %s", e)
             return None
 
-        return models.Filter(must=conditions)
+    def _load_embedding_model(self) -> Optional[SentenceTransformer]:
+        try:
+            logger.info("Loading embedding model: %s", self.settings.embedding_model)
+            return SentenceTransformer(self.settings.embedding_model)
+        except Exception as e:
+            logger.exception("Failed to load embedding model: %s", e)
+            return None
+
+    # ----------------- EMBEDDINGS -----------------
+
+    def _encode_batch(self, texts: List[str]) -> List[List[float]]:
+        """
+        Encode texts in batches. Safe fallback on failure.
+        """
+        if not self.model:
+            logger.warning("Embedding model unavailable; returning empty vectors.")
+            return []
+
+        vectors: List[List[float]] = []
+
+        try:
+            for i in range(0, len(texts), self.settings.batch_size):
+                batch = texts[i : i + self.settings.batch_size]
+                emb = self.model.encode(batch, convert_to_numpy=True)
+                emb = emb.astype(np.float32)
+                vectors.extend(vec.tolist() for vec in emb)
+            return vectors
+        except Exception as e:
+            logger.exception("Embedding failed: %s", e)
+            return []
+
+    def _encode_query(self, query: str) -> Optional[List[float]]:
+        vectors = self._encode_batch([query])
+        return vectors[0] if vectors else None
+
+    # ----------------- FILTER -----------------
+
+    def _build_filter(self, filters: Dict[str, Any]) -> Optional[models.Filter]:
+        conditions = []
+        for key, value in filters.items():
+            if value:
+                conditions.append(
+                    models.FieldCondition(
+                        key=key,
+                        match=models.MatchValue(value=value),
+                    )
+                )
+        return models.Filter(must=conditions) if conditions else None
+
+    # ----------------- SEARCH -----------------
 
     def search_guidelines(
         self,
@@ -57,28 +126,34 @@ class QdrantGuidelineSearcher:
         top_k: int = 5,
         score_threshold: float = 0.3,
     ) -> List[Dict[str, Any]]:
-        """
-        Search Qdrant for relevant guideline chunks.
-        Returns list of dicts with chunk_id, text, metadata, and score.
-        """
+
         if not query.strip():
             return []
 
-        filters = filters or {}
+        if not self.client:
+            logger.warning("Qdrant client unavailable; returning empty result.")
+            return []
+
         query_vector = self._encode_query(query)
-        q_filter = self._build_filter(filters)
+        if not query_vector:
+            logger.warning("Query embedding failed; returning empty result.")
+            return []
 
-        results = self.client.search(
-            collection_name=QDRANT_COLLECTION,
-            query_vector=query_vector,
-            query_filter=q_filter,
-            limit=top_k,
-        )
+        q_filter = self._build_filter(filters or {})
 
-        # results: list[ScoredPoint], each has .score and .payload
-        output = []
+        try:
+            results = self.client.search(
+                collection_name=self.settings.collection,
+                query_vector=query_vector,
+                query_filter=q_filter,
+                limit=top_k,
+            )
+        except Exception as e:
+            logger.exception("Qdrant search failed: %s", e)
+            return []
+
+        output: List[Dict[str, Any]] = []
         for point in results:
-            # Qdrant scores are similarity; if using cosine, higher is better
             score = float(point.score)
             if score < score_threshold:
                 continue
@@ -100,63 +175,4 @@ class QdrantGuidelineSearcher:
                 }
             )
 
-        # Sort defensively (Qdrant already returns sorted)
-        output.sort(key=lambda x: x["score"], reverse=True)
-        return output
-
-
-def demo_cli():
-    searcher = QdrantGuidelineSearcher()
-    print("\nQdrant guideline search demo. Type your question, or 'exit' to quit.\n")
-
-    while True:
-        query = input("Question> ").strip()
-        if not query:
-            continue
-        if query.lower() in ("exit", "quit", "q"):
-            break
-
-        # Simple heuristic-based filter inference for demo
-        filters: Dict[str, Any] = {}
-        q_lower = query.lower()
-
-        if any(word in q_lower for word in ["child", "kid", "pediatric"]):
-            filters["department"] = "Pediatrics"
-        elif "wound" in q_lower or "dressing" in q_lower:
-            filters["department"] = "Nursing"
-        elif "mri" in q_lower:
-            filters["department"] = "Radiology"
-        elif "stroke" in q_lower:
-            filters["department"] = "Emergency Medicine"
-        elif "fever" in q_lower:
-            filters["department"] = "General Medicine"
-
-        print(f"\nUsing filters: {filters or 'none'}")
-
-        results = searcher.search_guidelines(
-            query=query,
-            filters=filters,
-            top_k=3,
-            score_threshold=0.3,
-        )
-
-        if not results:
-            print("No relevant guideline sections found above threshold.")
-            continue
-
-        print("\nTop results:")
-        for i, res in enumerate(results, start=1):
-            print(f"\n--- Result {i} ---")
-            print(f"Score       : {res['score']:.3f}")
-            print(f"Doc ID      : {res['doc_id']}")
-            print(f"Title       : {res['title']}")
-            print(f"Section     : {res['section_title']}")
-            print(f"Department  : {res['department']}")
-            print(f"Doc Type    : {res['doc_type']}")
-            snippet = (res["text"] or "").replace("\n", " ")
-            print(f"Snippet     : {snippet[:400]}...")
-        print("\n")
-
-
-if __name__ == "__main__":
-    demo_cli()
+        return sorted(output, key=lambda x: x["score"], reverse=True)

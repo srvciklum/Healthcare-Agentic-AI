@@ -1,77 +1,121 @@
 import os
 import json
 import re
+import logging
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from openai import OpenAI
 from search_guidelines_qdrant import QdrantGuidelineSearcher
 
+# ----------------- LOGGING -----------------
+logger = logging.getLogger("healthcare_agent")
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
 
-# ----------------- OPENAI / AZURE CONFIG -----------------
 
-AZURE_OPENAI_ENDPOINT="https://openaipocsrikanthciklum.openai.azure.com/"
-AZURE_OPENAI_API_KEY="<Removed>"
-AZURE_OPENAI_API_VERSION="2024-12-01-preview"
-AZURE_OPENAI_DEPLOYMENT="gpt-4.1"
+# ----------------- SETTINGS (ENV VARS) -----------------
 
-if not (AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY and AZURE_OPENAI_DEPLOYMENT):
-    raise RuntimeError(
-        "Missing one of AZURE_OPENAI_ENDPOINT / AZURE_OPENAI_API_KEY / AZURE_OPENAI_CHAT_DEPLOYMENT"
+@dataclass(frozen=True)
+class Settings:
+    azure_openai_endpoint: str
+    azure_openai_api_key: str
+    azure_openai_api_version: str
+    azure_openai_deployment: str
+
+    # behavior knobs
+    openai_temperature: float = 0.2
+    search_score_threshold: float = 0.3
+    default_top_k: int = 3
+
+
+def _require_env(name: str) -> str:
+    val = os.getenv(name, "").strip()
+    if not val:
+        raise RuntimeError(f"Missing required environment variable: {name}")
+    return val
+
+
+def load_settings() -> Settings:
+    return Settings(
+        azure_openai_endpoint=_require_env("AZURE_OPENAI_ENDPOINT"),
+        azure_openai_api_key=_require_env("AZURE_OPENAI_API_KEY"),
+        azure_openai_api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-12-01-preview").strip(),
+        azure_openai_deployment=_require_env("AZURE_OPENAI_DEPLOYMENT"),
+        openai_temperature=float(os.getenv("OPENAI_TEMPERATURE", "0.2")),
+        search_score_threshold=float(os.getenv("QDRANT_SCORE_THRESHOLD", "0.3")),
+        default_top_k=int(os.getenv("DEFAULT_TOP_K", "3")),
     )
 
-client = OpenAI(
-    api_key=AZURE_OPENAI_API_KEY,
-    base_url=f"{AZURE_OPENAI_ENDPOINT}/openai/deployments/{AZURE_OPENAI_DEPLOYMENT}",
-    default_query={"api-version": AZURE_OPENAI_API_VERSION},
-)
+from dotenv import load_dotenv
+load_dotenv()
 
-searcher = QdrantGuidelineSearcher()
+SETTINGS = load_settings()
+
+
+# ----------------- CLIENTS -----------------
+
+def create_openai_client(settings: Settings) -> OpenAI:
+    return OpenAI(
+        api_key=settings.azure_openai_api_key,
+        base_url=f"{settings.azure_openai_endpoint}/openai/deployments/{settings.azure_openai_deployment}",
+        default_query={"api-version": settings.azure_openai_api_version},
+    )
+
+
+client = create_openai_client(SETTINGS)
+
+# Qdrant searcher init can also fail (bad env/config). Wrap it.
+try:
+    searcher = QdrantGuidelineSearcher()
+except Exception as e:
+    logger.exception("Failed to initialize QdrantGuidelineSearcher: %s", e)
+    searcher = None  # fallback: searches will return empty results
 
 
 # ----------------- TOOL IMPLEMENTATIONS (Python side) -----------------
 
 def route_classifier_tool_impl(question: str) -> Dict[str, Any]:
-    """
-    Decide department + intent_type based on the question.
-
-    intent_type examples:
-      - 'guideline'
-      - 'workflow'
-      - 'medication'
-    """
     q = question.lower()
-    department = "General Medicine"
+    department: Optional[str] = None          # <-- key change: no default filter
     intent_type = "guideline"
     notes: List[str] = []
 
     if any(w in q for w in ["child", "kid", "pediatric", "paediatric"]):
         department = "Pediatrics"
         notes.append("Detected pediatric context.")
+
     if "asthma" in q:
         department = "Pediatrics"
         intent_type = "medication" if "dose" in q or "salbutamol" in q else "guideline"
         notes.append("Asthma-related question.")
+
     if "stroke" in q:
         department = "Emergency Medicine"
         intent_type = "guideline"
         notes.append("Stroke-related question.")
+
+    # NEW: chest pain -> emergency
+    if any(w in q for w in ["chest pain", "tightness in chest", "pain in chest"]):
+        department = "Emergency Medicine"
+        intent_type = "workflow"
+        notes.append("Chest pain triage is typically Emergency Medicine.")
+
     if "mri" in q or "scan" in q or "imaging" in q:
         department = "Radiology"
         intent_type = "workflow"
         notes.append("Imaging / workflow question.")
+
     if "wound" in q or "dressing" in q:
         department = "Nursing"
         intent_type = "guideline"
         notes.append("Nursing wound care question.")
+
     if any(w in q for w in ["step-by-step", "steps", "process", "workflow"]):
         intent_type = "workflow"
         notes.append("User asked for steps / workflow.")
 
-    return {
-        "department": department,
-        "intent_type": intent_type,
-        "notes": notes,
-    }
+    return {"department": department, "intent_type": intent_type, "notes": notes}
+
 
 
 def search_guidelines_tool_impl(
@@ -79,34 +123,55 @@ def search_guidelines_tool_impl(
     department: Optional[str] = None,
     top_k: int = 3,
 ) -> Dict[str, Any]:
-    """
-    Call QdrantGuidelineSearcher and return guideline sections.
-    """
     filters: Dict[str, str] = {}
     if department:
         filters["department"] = department
 
-    results = searcher.search_guidelines(
-        query=query,
-        filters=filters,
-        top_k=top_k,
-        score_threshold=0.3,
-    )
+    if searcher is None:
+        logger.warning("Qdrant searcher unavailable; returning empty guideline results.")
+        return {"query": query, "department": department, "results": [], "warning": "vector_db_unavailable"}
 
-    return {
-        "query": query,
-        "department": department,
-        "results": results,
-    }
+    try:
+        results = searcher.search_guidelines(
+            query=query,
+            filters=filters,
+            top_k=top_k,
+            score_threshold=SETTINGS.search_score_threshold,  
+        )
+
+        
+        q_lower = query.lower()
+        must_terms = []
+        for term in ["chest pain", "stroke", "asthma", "mri", "wound", "fever"]:
+            if term in q_lower:
+                must_terms.append(term)
+
+        # If query contains a strong term (like chest pain) ensure retrieved chunks mention it
+        if must_terms and results:
+            def matches_any_term(r: Dict[str, Any]) -> bool:
+                hay = " ".join([
+                    str(r.get("title", "")).lower(),
+                    str(r.get("section_title", "")).lower(),
+                    str(r.get("text", "")).lower(),
+                ])
+                return any(t in hay for t in must_terms)
+
+            filtered = [r for r in results if matches_any_term(r)]
+            if not filtered:
+                logger.info("Relevance gate removed irrelevant retrievals for query=%r terms=%r", query, must_terms)
+                results = []
+
+        return {"query": query, "department": department, "results": results}
+
+    except Exception as e:
+        logger.exception("Vector DB search failed: %s", e)
+        return {"query": query, "department": department, "results": [], "error": "vector_db_search_failed"}
 
 
 def summarize_chunks_tool_impl(
     guidelines: List[Dict[str, Any]],
     max_chars: int = 1200,
 ) -> Dict[str, Any]:
-    """
-    Simple concatenation-based summarizer.
-    """
     if not guidelines:
         return {"summary": "No guideline content found."}
 
@@ -122,24 +187,17 @@ def summarize_chunks_tool_impl(
         pieces.append(chunk)
         total_len += len(chunk)
 
-    summary = " ".join(pieces)
-    return {"summary": summary}
+    return {"summary": " ".join(pieces)}
 
 
 def workflow_step_extractor_tool_impl(text: str) -> Dict[str, Any]:
-    """
-    Very simple heuristic workflow step extractor.
-    """
     raw_sentences = re.split(r"[.]\s+", text)
     steps: List[str] = []
     for s in raw_sentences:
         s = s.strip(" .\n\t")
-        if not s:
-            continue
-        steps.append(s)
-
-    formatted = [f"Step {i+1}: {txt}" for i, txt in enumerate(steps)]
-    return {"steps": formatted}
+        if s:
+            steps.append(s)
+    return {"steps": [f"Step {i+1}: {txt}" for i, txt in enumerate(steps)]}
 
 
 def medical_dose_calculator_tool_impl(
@@ -148,21 +206,13 @@ def medical_dose_calculator_tool_impl(
     mg_per_kg: float = 0.15,
     max_dose_mg: float = 5.0,
 ) -> Dict[str, Any]:
-    """
-    Demo-only pediatric salbutamol nebulization calculator.
-
-    - If weight_kg not provided, try to extract from question (e.g. '25 kg').
-    - Dose = weight_kg * mg_per_kg, capped at max_dose_mg.
-    """
     if weight_kg is None:
         match = re.search(r"(\d+)\s*kg", question.lower())
         if match:
             weight_kg = float(match.group(1))
 
     if weight_kg is None:
-        return {
-            "warning": "No weight found or provided; unable to calculate dose.",
-        }
+        return {"warning": "No weight found or provided; unable to calculate dose."}
 
     raw_dose = weight_kg * mg_per_kg
     dose_mg = min(raw_dose, max_dose_mg)
@@ -181,11 +231,6 @@ def safety_reflection_tool_impl(
     guideline_summary: str,
     draft_answer: str,
 ) -> Dict[str, Any]:
-    """
-    LLM-based reflection tool:
-    - Ensures draft answer is supported by guideline_summary.
-    - Fixes missing or unsafe content.
-    """
     system_msg = (
         "You are a strict reviewer of a hospital guideline assistant.\n"
         "- Ensure the assistant's draft answer is fully supported by the guideline summary.\n"
@@ -203,20 +248,25 @@ def safety_reflection_tool_impl(
         "by the guideline summary."
     )
 
-    resp = client.chat.completions.create(
-        model=AZURE_OPENAI_DEPLOYMENT,
-        messages=[
-            {"role": "system", "content": system_msg},
-            {"role": "user", "content": user_msg},
-        ],
-        temperature=0.1,
-    )
-
-    final_answer = resp.choices[0].message.content or ""
-
-    return {
-        "final_answer": final_answer,
-    }
+    try:
+        resp = client.chat.completions.create(
+            model=SETTINGS.azure_openai_deployment,
+            messages=[
+                {"role": "system", "content": system_msg},
+                {"role": "user", "content": user_msg},
+            ],
+            temperature=0.1,
+        )
+        final_answer = resp.choices[0].message.content or ""
+        return {"final_answer": final_answer}
+    except Exception as e:
+        logger.exception("OpenAI reflection call failed: %s", e)
+        # Fallback: return the draft answer + disclaimer (still safe)
+        fallback = (
+            f"{draft_answer}\n\n"
+            "This summary is based on internal guidelines and does not replace clinical judgment."
+        ).strip()
+        return {"final_answer": fallback, "warning": "reflection_failed_used_fallback"}
 
 
 def audit_log_tool_impl(
@@ -224,18 +274,8 @@ def audit_log_tool_impl(
     tools_used: List[str],
     final_answer_preview: str,
 ) -> Dict[str, Any]:
-    """
-    Demo-only audit logger: prints to console.
-    """
-    print("\n[AUDIT LOG] ---")
-    print(f"Question   : {question}")
-    print(f"Tools used : {tools_used}")
-    print(f"Answer preview (first 200 chars): {final_answer_preview[:200]!r}")
-    print("[AUDIT LOG] ---\n")
-
-    return {
-        "logged": True,
-    }
+    logger.info("[AUDIT] Question=%r Tools=%s Preview=%r", question, tools_used, final_answer_preview[:200])
+    return {"logged": True}
 
 
 # ----------------- TOOL SCHEMA (OpenAI tools=...) -----------------
@@ -433,7 +473,7 @@ TOOLS = [
 ]
 
 
-# ----------------- AGENT LOOP (no LangGraph) -----------------
+
 
 SYSTEM_PROMPT = (
     "You are an internal hospital guideline assistant for clinicians and nurses.\n"
@@ -469,37 +509,39 @@ def run_agent(question: str) -> str:
     ]
 
     tools_used: List[str] = []
-    last_guidelines: List[Dict[str, Any]] = [] 
+    last_guidelines: List[Dict[str, Any]] = []
     last_summary: str = ""
-    last_draft_answer: str = ""
     final_answer: str = ""
 
+    
+    search_calls = 0
+    empty_search_streak = 0
+    MAX_SEARCH_CALLS = 2  
+    force_stop = False
+    forced_final = ""
+
     while True:
-        response = client.chat.completions.create(
-            model=AZURE_OPENAI_DEPLOYMENT,
-            messages=messages,
-            tools=TOOLS,
-            tool_choice="auto",
-            temperature=0.2,
-        )
+        try:
+            response = client.chat.completions.create(
+                model=SETTINGS.azure_openai_deployment,
+                messages=messages,
+                tools=TOOLS,
+                tool_choice="auto",
+                temperature=SETTINGS.openai_temperature,
+            )
+        except Exception as e:
+            logger.exception("OpenAI agent step failed: %s", e)
+            return (
+                "Sorry, I’m unable to process this right now due to an internal error.\n\n"
+                "This summary is based on internal guidelines and does not replace clinical judgment."
+            )
 
         msg = response.choices[0].message
-
-        # Log assistant content (if any)
-        if msg.content:
-            print("\n[ASSISTANT] (thinking) ->")
-            print(msg.content[:300], "...\n")
-
         tool_calls = msg.tool_calls
 
         if tool_calls:
-            # Assistant requested tools
             messages.append(
-                {
-                    "role": "assistant",
-                    "content": msg.content,
-                    "tool_calls": tool_calls,
-                }
+                {"role": "assistant", "content": msg.content, "tool_calls": tool_calls}
             )
 
             for tool_call in tool_calls:
@@ -511,44 +553,67 @@ def run_agent(question: str) -> str:
                     args = {}
 
                 tools_used.append(tool_name)
+                logger.info("Tool called: %s args=%s", tool_name, args)
 
-                print(f"[AGENT] Tool called: {tool_name} with args={args}")
+                try:
+                    if tool_name == "route_classifier_tool":
+                        result = route_classifier_tool_impl(**args)
+                    elif tool_name == "search_guidelines_tool":
+                        # --- NEW: stop the repeated search loop ---
+                        search_calls += 1
+                        if search_calls > MAX_SEARCH_CALLS:
+                            logger.info("Max search attempts reached (%s). Forcing empty results.", MAX_SEARCH_CALLS)
+                            result = {
+                                "query": args.get("query", ""),
+                                "department": args.get("department"),
+                                "results": [],
+                                "warning": "max_search_attempts_reached",
+                            }
+                        else:
+                            result = search_guidelines_tool_impl(**args)
 
-                # Dispatch to the correct implementation
-                if tool_name == "route_classifier_tool":
-                    result = route_classifier_tool_impl(**args)
+                        last_guidelines = result.get("results", [])
 
-                elif tool_name == "search_guidelines_tool":
-                    result = search_guidelines_tool_impl(**args)
-                    last_guidelines = result.get("results", [])
+                        
+                        if not last_guidelines:
+                            empty_search_streak += 1
+                        else:
+                            empty_search_streak = 0
 
-                elif tool_name == "summarize_chunks_tool":
-                    # guidelines is expected as a list of objects
-                    if "guidelines" not in args or not args["guidelines"]:
-                        args["guidelines"] = last_guidelines
-                    result = summarize_chunks_tool_impl(**args)
-                    last_summary = result.get("summary", "")
+                        
+                        if empty_search_streak >= 2:
+                            logger.info("Two consecutive empty searches. Will stop after tool responses.")
+                            force_stop = True
+                            forced_final = (
+                                "There are no specific internal guideline sections currently available for this topic. "
+                                "Please refer to your department’s standard protocols or upload the relevant guideline document.\n\n"
+                                "This summary is based on internal guidelines and does not replace clinical judgment."
+                            )
+                    elif tool_name == "summarize_chunks_tool":
+                        if "guidelines" not in args or not args["guidelines"]:
+                            args["guidelines"] = last_guidelines
+                        result = summarize_chunks_tool_impl(**args)
+                        last_summary = result.get("summary", "")
 
-                elif tool_name == "workflow_step_extractor_tool":
-                    result = workflow_step_extractor_tool_impl(**args)
+                    elif tool_name == "workflow_step_extractor_tool":
+                        result = workflow_step_extractor_tool_impl(**args)
 
-                elif tool_name == "medical_dose_calculator_tool":
-                    result = medical_dose_calculator_tool_impl(**args)
+                    elif tool_name == "medical_dose_calculator_tool":
+                        result = medical_dose_calculator_tool_impl(**args)
 
-                elif tool_name == "safety_reflection_tool":
-                    # we also track final answer from reflection
-                    result = safety_reflection_tool_impl(**args)
-                    final_answer = result.get("final_answer", "")
+                    elif tool_name == "safety_reflection_tool":
+                        result = safety_reflection_tool_impl(**args)
+                        final_answer = result.get("final_answer", "")
 
-                elif tool_name == "audit_log_tool":
-                    result = audit_log_tool_impl(**args)
+                    elif tool_name == "audit_log_tool":
+                        result = audit_log_tool_impl(**args)
+                    else:
+                        result = {"error": f"Unknown tool: {tool_name}"}
 
-                else:
-                    result = {"error": f"Unknown tool: {tool_name}"}
+                except Exception as e:
+                    logger.exception("Tool execution failed (%s): %s", tool_name, e)
+                    result = {"error": f"tool_failed:{tool_name}"}
 
-                print(f"[AGENT] Tool result (preview): {str(result)[:2000]}...\n")
-
-                # Add tool result message back to messages
                 messages.append(
                     {
                         "role": "tool",
@@ -558,35 +623,23 @@ def run_agent(question: str) -> str:
                     }
                 )
 
-            # Loop to let the model see the tool results and decide next step
             continue
+        if force_stop:
+            return forced_final
 
-        else:
-            # No tool calls: this should be the final user-facing answer
-            final_answer = msg.content or ""
-            break
 
-    # Optionally ensure we have a final answer
-    return final_answer
+        return msg.content or final_answer or ""
+
 
 
 def main():
     print("Healthcare Agentic Assistant (Azure OpenAI tools + Qdrant)")
-    print("Type your question, or 'exit' to quit.\n")
-
-    print("Example questions you can try:")
-    print("  1) What are the admission criteria for pediatric asthma?")
-    print("  2) What is the step-by-step process to order an MRI for an inpatient?")
-    print("  3) What are the red flag conditions in adult fever that require immediate escalation?")
-    print("  4) For a 25 kg child with acute asthma, what salbutamol nebulization dose should be given according to our protocol?\n")
-
     while True:
         question = input("Question> ").strip()
-        if not question:
-            continue
         if question.lower() in {"exit", "quit", "q"}:
             break
-
+        if not question:
+            continue
         answer = run_agent(question)
         print("\n=== FINAL ANSWER ===")
         print(answer)

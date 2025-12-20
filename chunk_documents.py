@@ -1,55 +1,114 @@
 import os
 import json
+import logging
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Dict, List, Tuple, Any, Optional
 
-# -------- CONFIG --------
-current_file_path = Path(__file__).resolve() 
-PROJECT_ROOT = current_file_path.parent
-BASE_DIR = current_file_path.parent
-DOCS_DIR = os.path.join(BASE_DIR, "Documents")
-METADATA_DIR = os.path.join(BASE_DIR, "metadata")
-CHUNKS_DIR = os.path.join(BASE_DIR, "chunks")
-ALL_METADATA_FILE = os.path.join(METADATA_DIR, "all_metadata.json")
-# ------------------------
+# Optional: load .env if you use it
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
 
-
-def read_file_text(path: Path) -> str:
-    with path.open("r", encoding="utf-8") as f:
-        return f.read()
+# ----------------- LOGGING -----------------
+logger = logging.getLogger("chunk_documents")
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
 
 
-def load_document_metadata() -> dict:
-    """
-    Load all_metadata.json and index by file_name for quick lookup.
-    """
-    meta_path = Path(ALL_METADATA_FILE)
-    if not meta_path.exists():
-        raise FileNotFoundError(f"Metadata file not found: {meta_path}")
+# ----------------- SETTINGS -----------------
 
-    with meta_path.open("r", encoding="utf-8") as f:
-        all_meta = json.load(f)
-
-    by_file_name = {}
-    for md in all_meta:
-        file_name = md["file_name"]
-        by_file_name[file_name] = md
-    return by_file_name
+@dataclass(frozen=True)
+class ChunkSettings:
+    project_root: Path
+    docs_dir: Path
+    metadata_dir: Path
+    chunks_dir: Path
+    all_metadata_file: Path
 
 
-def split_into_sections(text: str):
+def load_settings() -> ChunkSettings:
+    project_root = Path(__file__).resolve().parent
+
+    docs_dir = Path(os.getenv("DOCS_DIR", str(project_root / "Documents")))
+    metadata_dir = Path(os.getenv("METADATA_DIR", str(project_root / "metadata")))
+    chunks_dir = Path(os.getenv("CHUNKS_DIR", str(project_root / "chunks")))
+    all_metadata_file = Path(os.getenv("ALL_METADATA_FILE", str(metadata_dir / "all_metadata.json")))
+
+    return ChunkSettings(
+        project_root=project_root,
+        docs_dir=docs_dir,
+        metadata_dir=metadata_dir,
+        chunks_dir=chunks_dir,
+        all_metadata_file=all_metadata_file,
+    )
+
+
+SETTINGS = load_settings()
+
+
+# ----------------- FILE OPS (SAFE) -----------------
+
+def read_file_text(path: Path) -> Optional[str]:
+    try:
+        with path.open("r", encoding="utf-8") as f:
+            return f.read()
+    except Exception as e:
+        logger.exception("Failed to read file %s: %s", path, e)
+        return None
+
+
+def write_text_file(path: Path, content: str) -> bool:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as f:
+            f.write(content)
+        return True
+    except Exception as e:
+        logger.exception("Failed to write file %s: %s", path, e)
+        return False
+
+
+def load_json(path: Path) -> Optional[Any]:
+    try:
+        if not path.exists():
+            logger.error("JSON file not found: %s", path)
+            return None
+        with path.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:
+        logger.exception("Failed to load JSON %s: %s", path, e)
+        return None
+
+
+def write_json(path: Path, data: Any) -> bool:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        return True
+    except Exception as e:
+        logger.exception("Failed to write JSON %s: %s", path, e)
+        return False
+
+
+# ----------------- PARSING -----------------
+
+def split_into_sections(text: str) -> Tuple[str, List[Tuple[str, str]]]:
     """
     Split document into (section_title, section_body) pairs based on lines starting with '## '.
     Returns:
-        title: document title (from '# ' line)
+        doc_title: document title (from '# ' line)
         sections: list of (section_title, section_body)
     """
     lines = text.splitlines()
 
     doc_title = ""
-    sections = []
+    sections: List[Tuple[str, str]] = []
 
-    current_section_title = None
-    current_lines = []
+    current_section_title: Optional[str] = None
+    current_lines: List[str] = []
 
     for line in lines:
         stripped = line.strip()
@@ -61,7 +120,6 @@ def split_into_sections(text: str):
 
         # Section heading
         if stripped.startswith("## "):
-            # Save previous section if exists
             if current_section_title is not None:
                 section_body = "\n".join(current_lines).strip()
                 sections.append((current_section_title, section_body))
@@ -72,65 +130,99 @@ def split_into_sections(text: str):
             if current_section_title is not None:
                 current_lines.append(line)
 
-    # Save last section
     if current_section_title is not None:
         section_body = "\n".join(current_lines).strip()
         sections.append((current_section_title, section_body))
 
-    # If no sections found, treat entire doc as one section
     if not sections:
         sections = [("Full Document", text)]
 
     return doc_title, sections
 
 
-def ensure_chunks_dir():
-    Path(CHUNKS_DIR).mkdir(parents=True, exist_ok=True)
+def load_document_metadata(settings: ChunkSettings) -> Dict[str, Dict[str, Any]]:
+    """
+    Load all_metadata.json and index by file_name for quick lookup.
+    Safe fallback: empty dict.
+    """
+    all_meta = load_json(settings.all_metadata_file)
+    if not all_meta:
+        return {}
+
+    if not isinstance(all_meta, list):
+        logger.error("all_metadata.json must be a JSON array. Got: %s", type(all_meta))
+        return {}
+
+    by_file_name: Dict[str, Dict[str, Any]] = {}
+    for md in all_meta:
+        try:
+            file_name = md["file_name"]
+            by_file_name[file_name] = md
+        except Exception as e:
+            logger.warning("Skipping invalid metadata entry: %s (error=%s)", md, e)
+
+    return by_file_name
 
 
-def main():
-    ensure_chunks_dir()
+# ----------------- MAIN -----------------
 
-    docs_dir = Path(DOCS_DIR)
-    metadata_by_file = load_document_metadata()
-    all_chunks = []
+def process_documents(settings: ChunkSettings = SETTINGS) -> int:
+    """
+    Processes documents and writes chunks + chunks_metadata.json.
+    Returns number of chunks created.
+    """
+    settings.chunks_dir.mkdir(parents=True, exist_ok=True)
 
-    txt_files = sorted(docs_dir.glob("*.txt"))
+    if not settings.docs_dir.exists():
+        logger.error("Documents directory not found: %s", settings.docs_dir)
+        return 0
 
-    chunk_counter_global = 0
+    metadata_by_file = load_document_metadata(settings)
+    if not metadata_by_file:
+        logger.warning("No metadata loaded. Documents may be skipped due to missing metadata.")
+
+    txt_files = sorted(settings.docs_dir.glob("*.txt"))
+    if not txt_files:
+        logger.warning("No .txt files found in %s", settings.docs_dir)
+        return 0
+
+    all_chunks: List[Dict[str, Any]] = []
 
     for file_path in txt_files:
         file_name = file_path.name
-        print(f"Processing document: {file_name}")
+        logger.info("Processing document: %s", file_name)
 
-        if file_name not in metadata_by_file:
-            print(f"  WARNING: No metadata found for file {file_name}, skipping.")
+        doc_meta = metadata_by_file.get(file_name)
+        if not doc_meta:
+            logger.warning("No metadata found for file %s; skipping.", file_name)
             continue
 
-        doc_meta = metadata_by_file[file_name]
-        doc_id = doc_meta["doc_id"]
+        doc_id = doc_meta.get("doc_id")
+        if not doc_id:
+            logger.warning("Metadata missing doc_id for file %s; skipping.", file_name)
+            continue
 
         text = read_file_text(file_path)
-        doc_title, sections = split_into_sections(text)
+        if text is None:
+            logger.warning("Could not read document %s; skipping.", file_name)
+            continue
 
-        # Fall back to metadata title if parsing didn't find one
+        doc_title, sections = split_into_sections(text)
         if not doc_title:
-            doc_title = doc_meta.get("title", file_name)
+            doc_title = doc_meta.get("title") or file_name
 
         for idx, (section_title, section_body) in enumerate(sections, start=1):
-            chunk_counter_global += 1
             chunk_id = f"{doc_id}_CHUNK_{idx:03d}"
+            chunk_text = f"# {doc_title}\n## {section_title}\n\n{section_body}\n".strip()
 
-            # Build chunk text (nice to have title + section)
-            chunk_text = f"# {doc_title}\n## {section_title}\n\n{section_body}\n"
-
-            # Write chunk to file
             chunk_file_name = f"{chunk_id}.txt"
-            chunk_file_path = Path(CHUNKS_DIR) / chunk_file_name
-            with chunk_file_path.open("w", encoding="utf-8") as cf:
-                cf.write(chunk_text)
+            chunk_file_path = settings.chunks_dir / chunk_file_name
 
-            # Build chunk metadata record
+            ok = write_text_file(chunk_file_path, chunk_text + "\n")
+            if not ok:
+                logger.warning("Failed to write chunk file for %s; skipping chunk.", chunk_id)
+                continue
+
             chunk_record = {
                 "chunk_id": chunk_id,
                 "doc_id": doc_id,
@@ -143,19 +235,26 @@ def main():
                 "doc_type": doc_meta.get("doc_type", ""),
                 "version": doc_meta.get("version", ""),
                 "effective_date": doc_meta.get("effective_date", ""),
-                "text": chunk_text.strip(),
+                "text": chunk_text,
             }
-
             all_chunks.append(chunk_record)
 
-    # Write all chunks metadata to JSON
-    chunks_meta_path = Path(CHUNKS_DIR) / "chunks_metadata.json"
-    with chunks_meta_path.open("w", encoding="utf-8") as f:
-        json.dump(all_chunks, f, indent=2)
+    chunks_meta_path = settings.chunks_dir / "chunks_metadata.json"
+    ok = write_json(chunks_meta_path, all_chunks)
+    if not ok:
+        logger.error("Failed to write chunks_metadata.json")
+        return 0
 
-    print(f"\nTotal chunks created: {len(all_chunks)}")
-    print(f"Chunks directory: {CHUNKS_DIR}")
-    print(f"Chunks metadata: {chunks_meta_path}")
+    logger.info("Total chunks created: %d", len(all_chunks))
+    logger.info("Chunks directory: %s", settings.chunks_dir)
+    logger.info("Chunks metadata: %s", chunks_meta_path)
+
+    return len(all_chunks)
+
+
+def main():
+    created = process_documents()
+    print(f"Total chunks created: {created}")
 
 
 if __name__ == "__main__":

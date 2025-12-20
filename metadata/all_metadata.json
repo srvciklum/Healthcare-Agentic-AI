@@ -2,12 +2,12 @@
   {
     "doc_id": "DOC_001",
     "file_name": "Adult_Fever_SOP.txt.txt",
-    "title": "Adult Fever Management \u2013 Standard Operating Procedure (SOP)",
+    "title": "Adult Fever Management – Standard Operating Procedure (SOP)",
     "department": "General Medicine",
     "doc_type": "Clinical Guideline",
     "version": "1.0",
     "effective_date": "2023-08-01",
-    "summary": "This SOP outlines the steps for assessing and managing adult patients presenting with fever (\u226538\u00b0C) in the outpatient or emergency setting. It standardizes evaluation and ensures timely identification of red-flag conditions.",
+    "summary": "This SOP outlines the steps for assessing and managing adult patients presenting with fever (≥38°C) in the outpatient or emergency setting. It standardizes evaluation and ensures timely identification of red-flag conditions.",
     "keywords": [
       "adult",
       "fever",
@@ -25,7 +25,7 @@
   {
     "doc_id": "DOC_002",
     "file_name": "MRI_Ordering_Workflow.txt.txt",
-    "title": "MRI Ordering Workflow \u2013 Hospital Outpatient & Inpatient",
+    "title": "MRI Ordering Workflow – Hospital Outpatient & Inpatient",
     "department": "Radiology",
     "doc_type": "Administrative Workflow",
     "version": "1.1",
@@ -45,7 +45,7 @@
   {
     "doc_id": "DOC_003",
     "file_name": "Nursing_Wound_Care_Guide.txt.txt",
-    "title": "Nursing Wound Care Guide \u2013 Standard Procedure",
+    "title": "Nursing Wound Care Guide – Standard Procedure",
     "department": "Nursing",
     "doc_type": "Procedure",
     "version": "1.0",
@@ -63,12 +63,12 @@
   {
     "doc_id": "DOC_004",
     "file_name": "Pediatric_Asthma_Protocol.txt.txt",
-    "title": "Pediatric Acute Asthma Exacerbation \u2013 Emergency Protocol",
+    "title": "Pediatric Acute Asthma Exacerbation – Emergency Protocol",
     "department": "Pediatrics",
     "doc_type": "Emergency Clinical Protocol",
     "version": "2.0",
     "effective_date": "2024-01-01",
-    "summary": "This protocol guides the evaluation and management of pediatric patients (ages 2\u201314) presenting with acute asthma symptoms.",
+    "summary": "This protocol guides the evaluation and management of pediatric patients (ages 2–14) presenting with acute asthma symptoms.",
     "keywords": [
       "pediatric",
       "acute",
@@ -83,7 +83,7 @@
   {
     "doc_id": "DOC_005",
     "file_name": "Stroke_Initial_Assessment.txt.txt",
-    "title": "Stroke \u2013 Initial Assessment Protocol (Adult Patients)",
+    "title": "Stroke – Initial Assessment Protocol (Adult Patients)",
     "department": "Emergency Medicine",
     "doc_type": "Clinical Protocol",
     "version": "3.0",
